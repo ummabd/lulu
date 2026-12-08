@@ -1,0 +1,27 @@
+#version 460
+
+layout(local_size_x = 16, local_size_y = 16) in;
+
+layout(push_constant) uniform PushConstants {
+    uint batch;
+    uint M;
+    uint N;
+    uint K;
+    float eps;
+    uint flags; 
+} params;
+
+layout(std430, set = 0, binding = 0) buffer bufferA { float A[]; };
+
+void main() {
+    uint col = gl_GlobalInvocationID.x;
+    uint row = gl_GlobalInvocationID.y;
+    
+    if (row >= params.M || col >= params.N || col <= row) {
+        return;
+    }
+    
+    if (params.flags == 1) {
+        A[row * params.N + col] = intBitsToFloat(int(0xFF800000)); 
+    }
+}
